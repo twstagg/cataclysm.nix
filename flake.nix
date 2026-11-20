@@ -9,6 +9,27 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     flake-parts.url = "github:hercules-ci/flake-parts";
+    # flake-parts carries its own nixpkgs-lib input (nix-community's
+    # nixpkgs.lib, a separate source). Point it at our nixpkgs so the
+    # flake pulls exactly one nix tree: lib comes from the same revision
+    # the packages are built against.
+    flake-parts.inputs.nixpkgs-lib.follows = "nixpkgs";
+
+    # Git hooks + the pre-commit check. Pinned by flake.lock like every
+    # other input; its own nixpkgs follows ours so the hook tools are
+    # built from the same revision as the games.
+    git-hooks-nix = {
+      url = "github:cachix/git-hooks.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # Non-flake entry points (./default.nix, ./shell.nix). `flake = false`
+    # because only its source is imported, and it brings no inputs of its
+    # own into the lock.
+    flake-compat = {
+      url = "github:edolstra/flake-compat";
+      flake = false;
+    };
 
     # Fork sources, one input per game (or game track). Each fork
     # directory consumes its own input and owns how it gets bumped:
@@ -86,13 +107,15 @@
   # works, just from source.
   nixConfig = {
     extra-substituters = [ "https://cataclysm-nix.cachix.org" ];
-    extra-trusted-public-keys = [ "cataclysm-nix.cachix.org-1:EjFgb8mu1y0xM6pgPQyZEnL/PfkEZ2D0uhYUg9qHaI0=" ];
+    extra-trusted-public-keys = [
+      "cataclysm-nix.cachix.org-1:EjFgb8mu1y0xM6pgPQyZEnL/PfkEZ2D0uhYUg9qHaI0="
+    ];
   };
 
   outputs =
     inputs@{ flake-parts, nixpkgs, ... }:
     let
-      lib = nixpkgs.lib;
+      inherit (nixpkgs) lib;
 
       # Shared lock helpers: read a fork's requested ref out of
       # flake.lock so no chunk hardcodes a version banner. Passed to
@@ -102,24 +125,72 @@
       lock = builtins.fromJSON (builtins.readFile ./flake.lock);
       nodeOf = name: lock.nodes.${lock.nodes.root.inputs.${name}};
       refOf = name: (nodeOf name).original.ref or null;
-      bannerPrefix = name: fallback:
-        let r = refOf name;
-        in if r == null then fallback else lib.removePrefix "v" r;
-      lockHelpers = { inherit lock nodeOf refOf bannerPrefix; };
+      bannerPrefix =
+        name: fallback:
+        let
+          r = refOf name;
+        in
+        if r == null then fallback else lib.removePrefix "v" r;
+      lockHelpers = {
+        inherit
+          lock
+          nodeOf
+          refOf
+          bannerPrefix
+          ;
+      };
     in
-    flake-parts.lib.mkFlake { inherit inputs; specialArgs = { inherit lockHelpers; }; } {
-      # One directory per game fork. Each default.nix contributes its
-      # packages (no name collisions by convention), checks, dev
-      # shells, and updater apps.
-      imports = [
-        ./cdda
-        ./ctlg
-        ./cbn
-      ];
+    flake-parts.lib.mkFlake
+      {
+        inherit inputs;
+        specialArgs = { inherit lockHelpers; };
+      }
+      {
+        # One directory per game fork. Each default.nix contributes its
+        # packages (no name collisions by convention), checks, dev
+        # shells, and updater apps.
+        imports = [
+          ./cdda
+          ./ctlg
+          ./cbn
+          # git-hooks.nix contributes `perSystem.pre-commit` and turns
+          # the resulting run into `checks.pre-commit`.
+          inputs.git-hooks-nix.flakeModule
+        ];
 
-      systems = [
-        "x86_64-linux"
-        "aarch64-linux"
-      ];
-    };
+        systems = [
+          "x86_64-linux"
+          "aarch64-linux"
+        ];
+
+        perSystem =
+          { pkgs, ... }:
+          {
+            # `nix fmt` formats the whole repository: nixfmt-tree walks
+            # the tree (treefmt with a nixfmt formatter) instead of
+            # needing an explicit file list. The pre-commit hook below
+            # uses the same pinned nixfmt, so `nix fmt` output and what
+            # the hook enforces cannot drift apart.
+            formatter = pkgs.nixfmt-tree;
+
+            pre-commit.settings.hooks = {
+              nixfmt.enable = true;
+              statix.enable = true;
+              deadnix.enable = true;
+              # check-json/check-yaml default to pkgs.pre-commit-hooks,
+              # which current nixpkgs only exposes as a python package;
+              # point both at it explicitly rather than forcing the
+              # placeholder that git-hooks.nix installs for a missing
+              # attribute.
+              check-json = {
+                enable = true;
+                package = pkgs.python3Packages.pre-commit-hooks;
+              };
+              check-yaml = {
+                enable = true;
+                package = pkgs.python3Packages.pre-commit-hooks;
+              };
+            };
+          };
+      };
 }
