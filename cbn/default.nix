@@ -17,7 +17,6 @@
 # today and bundled once, shared by both; the updater fails loudly if the
 # two lockfiles ever diverge.
 {
-  lib,
   inputs,
   self,
   lockHelpers,
@@ -47,7 +46,7 @@
           src = input;
           name = "cataclysm-bn-${input.shortRev or "source"}";
           filter =
-            path: type:
+            path: _type:
             let
               base = baseNameOf (toString path);
             in
@@ -59,7 +58,7 @@
       # (minus a leading v), a branch pin falls back to a label. Bumping
       # the tag in flake.nix is the only edit a new release needs. The
       # helper now lives in the root flake and is shared by all chunks.
-      bannerPrefix = lockHelpers.bannerPrefix;
+      inherit (lockHelpers) bannerPrefix;
 
       # Registry bundle: external mods + the Otopack soundpack, from the
       # lockfile in the pinned game source and the vendored snapshot in

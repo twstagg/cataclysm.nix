@@ -153,7 +153,10 @@ stdenv.mkDerivation (finalAttrs: {
   ++ optionals (!debug) [ "RELEASE=1" ]
   # The Makefile still defaults to SDL2; select the SDL3 backend that
   # current upstream code and release CI target.
-  ++ optionals tiles [ "TILES=1" "SDL3=1" ]
+  ++ optionals tiles [
+    "TILES=1"
+    "SDL3=1"
+  ]
   ++ optionals sound [ "SOUND=1" ];
 
   postInstall =

@@ -10,7 +10,6 @@
 {
   lib,
   inputs,
-  self,
   lockHelpers,
   ...
 }:
@@ -31,7 +30,7 @@
           src = input;
           name = "cataclysm-tlg-${input.shortRev or "source"}";
           filter =
-            path: type:
+            path: _type:
             let
               base = baseNameOf (toString path);
             in
@@ -49,7 +48,9 @@
       ctlgTag = lockHelpers.refOf "cataclysm-tlg";
       ctlgPrefix =
         let
-          m = builtins.match "cataclysm-tlg-(.+)-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{4}" (if ctlgTag == null then "" else ctlgTag);
+          m = builtins.match "cataclysm-tlg-(.+)-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{4}" (
+            if ctlgTag == null then "" else ctlgTag
+          );
         in
         if m == null then "1.0" else builtins.head m;
       version = "${ctlgPrefix}+" + (inputs.cataclysm-tlg.shortRev or "git");

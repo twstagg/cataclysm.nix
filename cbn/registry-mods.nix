@@ -135,7 +135,7 @@ let
       inherit extractPath packageType;
       target = if extractPath == null then lock.id else lib.last (lib.splitString "/" extractPath);
       destSubdir = if packageType == "soundpack" then "sound" else "mods";
-      display_name = checked.display_name;
+      inherit (checked) display_name;
       homepage = checked.homepage or "unknown";
       license = checked.license or "unknown";
     }

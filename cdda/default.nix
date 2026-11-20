@@ -3,7 +3,6 @@
 # declares inputs and systems. See ./README.md for the tour.
 {
   inputs,
-  self,
   lockHelpers,
   ...
 }:
@@ -42,7 +41,7 @@
           src = input;
           name = "cataclysm-dda-${input.shortRev or "source"}";
           filter =
-            path: type:
+            path: _type:
             let
               base = baseNameOf (toString path);
             in
@@ -91,7 +90,7 @@
         in
         {
           inherit src version;
-          tiles = tiles;
+          inherit tiles;
           curses = mk {
             tiles = false;
             sound = false;
@@ -139,8 +138,7 @@
       # validates them. Only master bundles them.
       jsonFormatter = pkgs.stdenv.mkDerivation {
         pname = "cdda-json-formatter";
-        version = stable.version;
-        src = stable.src;
+        inherit (stable) version src;
         # The Makefile's global LDFLAGS drag -lncursesw -lz into this
         # link, so those go on buildInputs and the make target runs as-is.
         buildInputs = with pkgs; [
@@ -348,12 +346,12 @@
 
       mkTileset =
         {
-          attr,
           name,
           dir,
           args,
           src ? tilesetsSrc,
           tilesVersion ? tilesetsVersion,
+          ...
         }:
         pkgs.callPackage ./tileset.nix {
           inherit
