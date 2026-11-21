@@ -13,8 +13,9 @@ nix run .#cbn-tiles           # BN, SDL3 + sound, registry mods included
 ```
 
 Every game is a flake input, so `nix flake update` moves it forward like any other
-input. There is no default package: outputs are prefixed per game (`cdda-*`, `ctlg-*`,
-`cbn-*`) so the forks coexist in one namespace.
+input. There is no default package: three games across five tracks share one namespace,
+so an unnamed `nix build` would have to pick one arbitrarily; outputs are prefixed per
+game (`cdda-*`, `ctlg-*`, `cbn-*`) and always named.
 
 ## The chunks
 
@@ -44,8 +45,12 @@ already gates every push to `main`.
 
 ## Dev shells
 
-One shell per game, no default, each carrying that game's build deps:
-`nix develop .#cdda`, `.#ctlg`, `.#cbn`.
+The three toolchains differ rather than overlap — CDDA's shell carries SDL2 and SDL3
+plus vips, BN's needs cmake, ninja, sqlite and shadercross, TLG's is a Makefile build —
+so a shared shell would have to be their union and a local build would stop
+reproducing what the flake compiles. One shell per game, no default, each carrying
+that game's build deps: `nix develop .#cdda`, `.#ctlg`, `.#cbn`. Entering one installs
+the repository's git hooks.
 
 ## Tracks
 
@@ -77,3 +82,6 @@ runs that updater alongside `nix flake update`.
 
 See `cdda/README.md`, `ctlg/README.md` and `cbn/README.md` for the full tours: packages,
 checks, dev shells, pins.
+
+Why the non-default choices above are what they are, and what changing one would
+break, is in [`DECISIONS.md`](DECISIONS.md).

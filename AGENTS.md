@@ -2,6 +2,8 @@
 
 Working notes for agents and humans editing this repository. Read this before
 changing a derivation; most of it exists because a specific mistake was made.
+Why a non-default choice is what it is, and what changing it would break, is in
+[`DECISIONS.md`](DECISIONS.md).
 
 ## What this is
 
@@ -16,7 +18,8 @@ contributes packages, checks, dev shells and updater apps:
 
 `flake.nix` is a thin root: inputs, `systems`, and the three imports. Pins are
 flake inputs; `flake.lock` is the record. There is no default package and no
-default dev shell — always name the output you want.
+default dev shell: five game tracks across three toolchains, so the one you
+want is always named.
 
 ## Source filtering, and the one rule that follows from it
 
