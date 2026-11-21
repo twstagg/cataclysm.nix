@@ -112,12 +112,18 @@ let
           or (throw "./registry-mods.nix: '${lock.id}' is not present in the mod registry snapshot (cbn/registry-mods.json); run nix run .#cbn-update-registry-mods");
       # The lockfile uses 0.0.0 as a placeholder for branch-tracking
       # mods the registry auto-versions, so those mismatches are
-      # permanent by convention. Warn only when a real pinned version
-      # disagrees with the registry: that is lockfile drift worth
-      # seeing, and the eval-time warning would otherwise be all noise.
+      # permanent by convention. Of the remaining mismatches only one
+      # direction is actionable: a snapshot *behind* the pin means the
+      # vendored data needs `nix run .#cbn-update-registry-mods`. A
+      # snapshot ahead of the pin is the normal state (it tracks the
+      # upstream registry, which moves independently of the game pin)
+      # and needs nothing doing, so warning about it only made every
+      # evaluation noisy. Mods use different version schemes (semver,
+      # date stamps), so this comparison is a heuristic, not a total
+      # order; when it cannot tell, it stays quiet rather than guessing.
       checked =
-        if registry.version != lock.version && lock.version != "0.0.0" then
-          lib.warn "${lock.id} version mismatch: lockfile has ${lock.version}, registry has ${registry.version}; using locked version" registry
+        if lock.version != "0.0.0" && lib.versionOlder registry.version lock.version then
+          lib.warn "${lock.id} registry snapshot is behind the lockfile (lockfile has ${lock.version}, registry has ${registry.version}); using the locked version - run nix run .#cbn-update-registry-mods" registry
         else
           registry;
       extractPath = lock.extract_path or checked.source.extract_path or null;
