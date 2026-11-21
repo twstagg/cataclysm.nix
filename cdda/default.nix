@@ -9,6 +9,7 @@
 {
   perSystem =
     {
+      config,
       pkgs,
       ...
     }:
@@ -419,6 +420,8 @@
 
         shellHook = ''
           echo 'cataclysm.nix CDDA shell. Try: nix build .#cdda-tileset-retrodays' 1>&2
+          # Installs the git hooks declared in flake.nix (see the note there).
+          ${config.pre-commit.shellHook}
         '';
       };
 

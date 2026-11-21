@@ -16,6 +16,7 @@
 {
   perSystem =
     {
+      config,
       pkgs,
       ...
     }:
@@ -241,6 +242,8 @@
 
         shellHook = ''
           echo 'cataclysm.nix TLG shell. Try: nix build .#ctlg-tiles' 1>&2
+          # Installs the git hooks declared in flake.nix (see the note there).
+          ${config.pre-commit.shellHook}
         '';
       };
 

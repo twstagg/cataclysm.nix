@@ -25,6 +25,7 @@
 {
   perSystem =
     {
+      config,
       pkgs,
       ...
     }:
@@ -236,6 +237,8 @@
 
         shellHook = ''
           echo 'cataclysm.nix CBN shell. Try: nix build .#cbn-tiles' 1>&2
+          # Installs the git hooks declared in flake.nix (see the note there).
+          ${config.pre-commit.shellHook}
         '';
       };
 

@@ -173,6 +173,16 @@
             # the hook enforces cannot drift apart.
             formatter = pkgs.nixfmt-tree;
 
+            # The chunks splice `config.pre-commit.shellHook` into their
+            # dev shells, so a plain `nix develop .#cdda` (or .#ctlg or
+            # .#cbn) writes .pre-commit-config.yaml into the work tree as
+            # an indirect GC root and installs .git/hooks/pre-commit.
+            # Entering a shell is therefore the only install step a fresh
+            # clone needs; without it the hooks below are configured but
+            # never run. addGcRoot stays at its default (true) for the
+            # same reason: a plain symlink leaves the hook binaries
+            # collectable, and a collected hook fails every commit. Both
+            # paths are why .gitignore lists .pre-commit-config.yaml.
             pre-commit.settings.hooks = {
               nixfmt.enable = true;
               statix.enable = true;
