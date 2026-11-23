@@ -29,11 +29,11 @@
     "license": "ALL-RIGHTS-RESERVED",
     "package_type": "mod",
     "source": {
-      "commit_sha": "9688ed6e873a062f02f20b8d08450f50be902091",
+      "commit_sha": "64857d85a01a0164a40430848ddd7f787cebc3d5",
       "extract_path": "ProjectPackRat-main/ProjectSquirrel",
       "url": "https://github.com/NobleJake/ProjectPackRat/archive/refs/heads/main.zip"
     },
-    "version": "2026.11.21-9688ed6"
+    "version": "2026.11.23-64857d8"
   },
   "medieval_mod_reborn": {
     "display_name": "Medieval Mod Reborn",
@@ -65,11 +65,11 @@
     "license": "CC-BY-SA-3.0",
     "package_type": "mod",
     "source": {
-      "commit_sha": "9688ed6e873a062f02f20b8d08450f50be902091",
+      "commit_sha": "64857d85a01a0164a40430848ddd7f787cebc3d5",
       "extract_path": "ProjectPackRat-main/transformers_beta2.2",
       "url": "https://github.com/NobleJake/ProjectPackRat/archive/refs/heads/main.zip"
     },
-    "version": "2026.11.21-9688ed6"
+    "version": "2026.11.23-64857d8"
   },
   "otopack_bn_mk_2": {
     "display_name": "Otopack BN Mk 2",
